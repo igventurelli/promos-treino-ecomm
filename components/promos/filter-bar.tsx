@@ -5,7 +5,6 @@ import type { FormEvent } from "react";
 import { useRef } from "react";
 
 import { trackEvent } from "@/lib/analytics";
-import { categories } from "@/lib/categories";
 import type { FilterOptions, PromoFilters } from "@/lib/promos";
 
 type FilterBarProps = {
@@ -67,7 +66,7 @@ export default function FilterBar({ filters, options }: FilterBarProps) {
           >
             Todas
           </Link>
-          {categories.map((category) => {
+          {options.categories.map((category) => {
             const params = new URLSearchParams();
             if (filters.q) params.set("q", filters.q);
             if (filters.brand) params.set("brand", filters.brand);
@@ -117,7 +116,7 @@ export default function FilterBar({ filters, options }: FilterBarProps) {
               className="form-select w-full rounded-md border-gray-200 bg-gray-50 py-2.5 text-sm font-semibold text-gray-900 focus:border-green-500 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             >
               <option value="">Todas categorias</option>
-              {categories.map((category) => (
+              {options.categories.map((category) => (
                 <option key={category.value} value={category.value}>
                   {category.label}
                 </option>

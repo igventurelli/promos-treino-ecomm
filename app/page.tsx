@@ -2,12 +2,14 @@ import Link from "next/link";
 
 import AdSlot from "@/components/promos/ad-slot";
 import FilterBar from "@/components/promos/filter-bar";
+import PromoAlertSignup from "@/components/promos/promo-alert-signup";
 import PromoBrand from "@/components/promos/promo-brand";
 import PromoCard from "@/components/promos/promo-card";
 import PromoFooter from "@/components/promos/promo-footer";
 import WhatsAppGroupButton from "@/components/promos/whatsapp-group-button";
 import { hasDatabaseConfig } from "@/lib/db";
-import { type FilterOptions, getFilterOptions, getPromos, type Promo, type PromoFilters } from "@/lib/promos";
+import { getFirebasePublicConfig, getFirebaseVapidKey } from "@/lib/firebase-public-config";
+import { defaultFilterOptions, type FilterOptions, getFilterOptions, getPromos, type Promo, type PromoFilters } from "@/lib/promos";
 
 const promosPerPage = 12;
 
@@ -30,7 +32,7 @@ export default async function Home({ searchParams }: HomeProps) {
   const requestedPage = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
 
   let promos: Promo[] = [];
-  let options: FilterOptions = { brands: [] };
+  let options: FilterOptions = defaultFilterOptions;
   let databaseError = false;
 
   try {
@@ -49,6 +51,8 @@ export default async function Home({ searchParams }: HomeProps) {
   const totalPages = Math.max(1, Math.ceil(promos.length / promosPerPage));
   const currentPage = Math.min(requestedPage, totalPages);
   const paginatedPromos = promos.slice((currentPage - 1) * promosPerPage, currentPage * promosPerPage);
+  const firebaseConfig = getFirebasePublicConfig();
+  const firebaseVapidKey = getFirebaseVapidKey();
   const pageStart = promos.length > 0 ? (currentPage - 1) * promosPerPage + 1 : 0;
   const pageEnd = Math.min(currentPage * promosPerPage, promos.length);
   const paginationStart = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
@@ -104,6 +108,16 @@ export default async function Home({ searchParams }: HomeProps) {
               <p className="mt-1 text-xs font-bold text-gray-500">janela</p>
             </div>
           </div>
+
+          <PromoAlertSignup
+            brands={options.brands}
+            categories={options.categories}
+            className="lg:col-start-2"
+            defaultBrand={filters.brand}
+            defaultCategory={filters.category}
+            firebaseConfig={firebaseConfig}
+            vapidKey={firebaseVapidKey}
+          />
         </div>
       </section>
 

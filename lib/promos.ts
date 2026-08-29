@@ -49,8 +49,16 @@ export type PromoFilters = {
   q?: string;
 };
 
+export type CategoryOption = (typeof categories)[number];
+
 export type FilterOptions = {
   brands: string[];
+  categories: CategoryOption[];
+};
+
+export const defaultFilterOptions: FilterOptions = {
+  brands: [],
+  categories: [...categories],
 };
 
 const promoSelect = `
@@ -155,6 +163,24 @@ export async function getPromoById(id: string) {
   return rows[0] ? mapPromo(rows[0]) : null;
 }
 
+export async function getPromoRedirectUrl(id: string) {
+  noStore();
+
+  if (!/^\d+$/.test(id)) return null;
+
+  const { rows } = await getPool().query<{ product_url: string | null }>(
+    `
+      select product_url
+      from promos_treino.promos
+      where id = $1
+      limit 1
+    `,
+    [id],
+  );
+
+  return rows[0]?.product_url ?? null;
+}
+
 export async function getRelatedPromos(promo: Promo) {
   noStore();
 
@@ -179,20 +205,30 @@ export async function getRelatedPromos(promo: Promo) {
 export async function getFilterOptions(): Promise<FilterOptions> {
   noStore();
 
-  const brandsResult = await getPool().query<{ brand_name: string }>(
-    `
-      select distinct brand_name
-      from promos_treino.promos
-      where should_send = true
-        and is_relevant = true
-        and brand_name is not null
-        and created_at >= now() - interval '24 hours'
-      order by brand_name asc
-      limit 80
-    `,
-  );
+  const [brandsResult, categoriesResult] = await Promise.all([
+    getPool().query<{ brand_name: string }>(
+      `
+        select distinct brand_name
+        from promos_treino.promos
+        where brand_name is not null
+        order by brand_name asc
+      `,
+    ),
+    getPool().query<{ category: Category }>(
+      `
+        select distinct category
+        from promos_treino.promos
+        where category is not null
+        order by category asc
+      `,
+    ),
+  ]);
+
+  const categoryValues = new Set(categoriesResult.rows.map((row) => row.category));
+  const availableCategories = categories.filter((category) => categoryValues.has(category.value));
 
   return {
     brands: brandsResult.rows.map((row) => row.brand_name),
+    categories: availableCategories.length > 0 ? availableCategories : [...categories],
   };
 }
