@@ -8,6 +8,7 @@ function isAllowedPath(pathname: string) {
     pathname.startsWith("/api/promos/") ||
     pathname.startsWith("/favicon/") ||
     pathname.startsWith("/images/") ||
+    pathname.startsWith("/d/") ||
     pathname.startsWith("/p/")
   );
 }
